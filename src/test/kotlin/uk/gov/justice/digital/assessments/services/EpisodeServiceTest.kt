@@ -190,16 +190,17 @@ class EpisodeServiceTest {
     episodeService.prePopulateFromPreviousEpisodes(newEpisode, previousEpisodes)
 
     // Then
-    val gpDetailsAnswerDtos = newEpisode.answers["gp_details"] as List<GPDetailsAnswerDto>
-    assertThat(gpDetailsAnswerDtos.size).isEqualTo(1)
-    assertThat(gpDetailsAnswerDtos[0].name).isEqualTo(listOf("Charles Europe"))
-    assertThat(gpDetailsAnswerDtos[0].buildingName).isEmpty()
+    assertThat(newEpisode.answers["gp_details"]).singleElement()
+      .isInstanceOfSatisfying(GPDetailsAnswerDto::class.java) {
+        assertThat(it.name).isEqualTo(listOf("Charles Europe"))
+        assertThat(it.buildingName).isEmpty()
+      }
 
-    val emergencyContactDetailsAnswerDtos =
-      newEpisode.answers["emergency_contact_details"] as List<EmergencyContactDetailsAnswerDto>
-    assertThat(emergencyContactDetailsAnswerDtos.size).isEqualTo(1)
-    assertThat(emergencyContactDetailsAnswerDtos[0].relationship).isEqualTo(listOf("Emergency Contact"))
-    assertThat(emergencyContactDetailsAnswerDtos[0].buildingName).isEqualTo(listOf("Petty France"))
+    assertThat(newEpisode.answers["emergency_contact_details"]).singleElement()
+      .isInstanceOfSatisfying(EmergencyContactDetailsAnswerDto::class.java) {
+        assertThat(it.relationship).isEqualTo(listOf("Emergency Contact"))
+        assertThat(it.buildingName).isEqualTo(listOf("Petty France"))
+      }
   }
 
   private fun createPreviousEpisodePersonalContacts() = listOf(

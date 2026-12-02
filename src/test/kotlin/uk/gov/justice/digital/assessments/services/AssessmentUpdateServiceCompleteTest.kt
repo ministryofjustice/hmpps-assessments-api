@@ -19,6 +19,7 @@ import uk.gov.justice.digital.assessments.jpa.repositories.assessments.EpisodeRe
 import uk.gov.justice.digital.assessments.restclient.AuditType
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 @ExtendWith(MockKExtension::class)
@@ -63,7 +64,7 @@ class AssessmentUpdateServiceCompleteTest {
     val episode = assessmentUpdateService.completeEpisode(assessmentEpisode)
 
     verify(exactly = 1) { episodeRepository.save(any()) }
-    assertThat(episode.ended).isEqualToIgnoringMinutes(LocalDateTime.now())
+    assertThat(episode.ended?.truncatedTo(ChronoUnit.HOURS)).isEqualTo(LocalDateTime.now().truncatedTo(ChronoUnit.HOURS))
   }
 
   @Test

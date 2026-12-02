@@ -17,6 +17,7 @@ import uk.gov.justice.digital.assessments.api.assessments.UpdateAssessmentEpisod
 import uk.gov.justice.digital.assessments.testutils.IntegrationTest
 import uk.gov.justice.digital.assessments.testutils.Verify
 import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 @SqlGroup(
@@ -111,7 +112,7 @@ class AssessmentControllerTest : IntegrationTest() {
       val episode = fetchCurrentEpisode(assessmentUuid)
 
       assertThat(episode.assessmentUuid).isEqualTo(UUID.fromString(assessmentUuid))
-      assertThat(episode.created).isEqualToIgnoringSeconds(LocalDateTime.of(2019, 11, 14, 9, 0))
+      assertThat(episode.created?.truncatedTo(ChronoUnit.MINUTES)).isEqualTo(LocalDateTime.of(2019, 11, 14, 9, 0))
       assertThat(episode.ended).isNull()
       assertThat(episode.answers).isEmpty()
     }
@@ -183,7 +184,7 @@ class AssessmentControllerTest : IntegrationTest() {
       assertThat(episode).isNotNull
       assertThat(episode?.answers).containsKey(newQuestionCode)
 
-      Verify.singleAnswer(episode?.answers?.get(newQuestionCode)!! as List<String>, "new free text")
+      Verify.singleAnswer(episode?.answers?.get(newQuestionCode)!!, "new free text")
     }
 
     @Test
@@ -230,7 +231,7 @@ class AssessmentControllerTest : IntegrationTest() {
         "USERNAME",
       )
 
-      Verify.singleAnswer(episode.answers[questionCode]!! as List<String>, expectedAnswer)
+      Verify.singleAnswer(episode.answers[questionCode]!!, expectedAnswer)
       assertThat(episode.userFullName).isEqualTo("USERNAME")
     }
 
@@ -315,7 +316,7 @@ class AssessmentControllerTest : IntegrationTest() {
         .returnResult()
         .responseBody
       assertThat(assessmentEpisode?.assessmentUuid).isEqualTo(assessmentUuid)
-      assertThat(assessmentEpisode?.ended).isEqualToIgnoringMinutes(episodeEndDate)
+      assertThat(assessmentEpisode?.ended?.truncatedTo(ChronoUnit.HOURS)).isEqualTo(episodeEndDate.truncatedTo(ChronoUnit.HOURS))
       assertThat(assessmentEpisode?.userFullName).isEqualTo("NEW USER")
     }
 
@@ -369,7 +370,7 @@ class AssessmentControllerTest : IntegrationTest() {
         .returnResult()
         .responseBody
       assertThat(assessmentEpisode?.assessmentUuid).isEqualTo(assessmentUuid)
-      assertThat(assessmentEpisode?.closedDate).isEqualToIgnoringMinutes(LocalDateTime.now())
+      assertThat(assessmentEpisode?.closedDate?.truncatedTo(ChronoUnit.HOURS)).isEqualTo(LocalDateTime.now().truncatedTo(ChronoUnit.HOURS))
       assertThat(assessmentEpisode?.userFullName).isEqualTo("NEW USER")
     }
 
