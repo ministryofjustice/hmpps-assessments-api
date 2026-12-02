@@ -20,7 +20,8 @@ services:
     networks:
       - hmpps
     depends_on:
-      - delius
+      delius:
+        condition: service_started
     healthcheck:
       test: [ "CMD", "bash", "-c", "echo > /dev/tcp/localhost/9090" ]
       interval: 5s
@@ -100,12 +101,18 @@ services:
     networks:
       - hmpps
     depends_on:
-      - hmpps-auth
-      - postgres
-      - localstack
-      - redis
-      - arns-api
-      - integrations-api
+      hmpps-auth:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+      arns-api:
+        condition: service_healthy
+      integrations-api:
+        condition: service_healthy
+      postgres:
+         condition: service_started
+      redis:
+        condition: service_started
     healthcheck:
       test: ["CMD", "curl", "-f", "http://api:8080/health"]
       interval: 5s
@@ -168,10 +175,14 @@ services:
       - INGRESS_URL=http://community-payback-assessment-ui:3000
       - NODE_ENV=development
     depends_on:
-      - hmpps-auth
-      - localstack
-      - api
-      - gotenberg
+      hmpps-auth:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      localstack:
+        condition: service_started
+      gotenberg:
+        condition: service_started
 
 networks:
   hmpps:
