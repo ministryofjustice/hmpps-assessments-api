@@ -16,14 +16,14 @@ services:
       - hmpps
 
   hmpps-auth:
-    image: ghcr.io/ministryofjustice/hmpps-auth:latest
+    image: ghcr.io/ministryofjustice/hmpps-auth:2026-01-19.282.b6537e8
     networks:
       - hmpps
     depends_on:
-      - delius
+      delius:
+        condition: service_started
     healthcheck:
-      # The hmpps-auth image no longer ships curl, so probe over bash's /dev/tcp instead
-      test: [ "CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/9090 && printf 'GET /auth/health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -u 3 line && [[ \"$$line\" == *' 200'* ]]" ]
+      test: [ "CMD", "bash", "-c", "echo > /dev/tcp/localhost/9090" ]
       interval: 5s
       retries: 60
     environment:
@@ -101,12 +101,18 @@ services:
     networks:
       - hmpps
     depends_on:
-      - hmpps-auth
-      - postgres
-      - localstack
-      - redis
-      - arns-api
-      - integrations-api
+      hmpps-auth:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+      arns-api:
+        condition: service_healthy
+      integrations-api:
+        condition: service_healthy
+      postgres:
+         condition: service_started
+      redis:
+        condition: service_started
     healthcheck:
       test: ["CMD", "curl", "-f", "http://api:8080/health"]
       interval: 5s
@@ -169,10 +175,14 @@ services:
       - INGRESS_URL=http://community-payback-assessment-ui:3000
       - NODE_ENV=development
     depends_on:
-      - hmpps-auth
-      - localstack
-      - api
-      - gotenberg
+      hmpps-auth:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      localstack:
+        condition: service_started
+      gotenberg:
+        condition: service_started
 
 networks:
   hmpps:

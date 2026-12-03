@@ -20,6 +20,7 @@ import uk.gov.justice.digital.assessments.jpa.repositories.assessments.EpisodeRe
 import uk.gov.justice.digital.assessments.services.exceptions.CannotCloseEpisodeException
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 @ExtendWith(MockKExtension::class)
@@ -62,7 +63,7 @@ class AssessmentUpdateServiceCloseTest {
     val episode = assessmentUpdateService.closeEpisode(assessmentEpisode)
 
     verify(exactly = 1) { episodeRepository.save(any()) }
-    assertThat(episode.closedDate).isEqualToIgnoringMinutes(LocalDateTime.now())
+    assertThat(episode.closedDate?.truncatedTo(ChronoUnit.HOURS)).isEqualTo(LocalDateTime.now().truncatedTo(ChronoUnit.HOURS))
   }
 
   @Test

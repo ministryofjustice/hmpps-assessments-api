@@ -27,6 +27,7 @@ import uk.gov.justice.digital.assessments.jpa.entities.AssessmentType
 import uk.gov.justice.digital.assessments.testutils.IntegrationTest
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 @SqlGroup(
@@ -294,7 +295,7 @@ class AssessmentControllerCreateTest : IntegrationTest() {
       val assessment = createDeliusAssessment(crn, eventID)
 
       assertThat(assessment?.assessmentUuid).isNotNull
-      assertThat(assessment?.createdDate).isEqualToIgnoringMinutes(LocalDateTime.now())
+      assertThat(assessment?.createdDate?.truncatedTo(ChronoUnit.HOURS)).isEqualTo(LocalDateTime.now().truncatedTo(ChronoUnit.HOURS))
     }
 
     @Test
@@ -324,7 +325,7 @@ class AssessmentControllerCreateTest : IntegrationTest() {
         .responseBody
 
       assertThat(episode?.assessmentUuid).isEqualTo(UUID.fromString("49c8d211-68dc-4692-a6e2-d58468127356"))
-      assertThat(episode?.created).isEqualToIgnoringMinutes(LocalDateTime.now())
+      assertThat(episode?.created?.truncatedTo(ChronoUnit.HOURS)).isEqualTo(LocalDateTime.now().truncatedTo(ChronoUnit.HOURS))
 
       assertThat(episode?.offence?.offenceCode).isEqualTo("150")
       assertThat(episode?.offence?.codeDescription).isEqualTo("Merchant Shipping Acts")
